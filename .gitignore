@@ -1,0 +1,12 @@
+# Ignore everything by default (the working dir holds large APKs, splits, and
+# full decompiled trees). Only the files below are tracked in this repo.
+*
+
+# Repo contents
+!/.gitignore
+!/README.md
+!/PATCHES.md
+!/patches/
+!/patches/**
+!/scripts/
+!/scripts/**
