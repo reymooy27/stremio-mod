@@ -81,7 +81,51 @@ For a guest `B == true`, so both buttons are hidden. Force `B` to `false`:
 + const/4 v4, 0x0
 ```
 
+## 4. `defpackage/y34.smali` + `defpackage/m34.smali` — install add-ons without an account
+
+Installing an add-on from the catalog (Addons tab) already needs no account:
+it dispatches the login-free `ActionCtx::InstallAddon` (via `xt6.p`/`b9`).
+The core keeps a local add-on collection, so a guest install works; the auth
+key is only used to *sync* the collection to the API (skipped when `auth == null`).
+
+The exception was **"Add add-on" by URL / managing add-ons per-profile**. Those
+went through the profiles manager (`ActionProfilesManager::InstallAddonForProfile`),
+which needs a `UserProfile` id that a guest does not have, so the install was
+silently dropped.
+
+`m34` case 6 ("add add-on" URL submit) gated the install on a profile id:
+
+```java
+String id2 = userProfile != null ? userProfile.getId() : null;
+if (id2 != null && url.length() > 0) { y34.install(url, id2); }
+```
+
+`y34` then built and sent `InstallAddonForProfile`. Two edits make this path work
+for guests as well:
+
+- `m34` case 6: drop the `id2 != null` requirement so a guest can submit the URL
+  (replace `if-eqz v1, :cond_4` with `nop`; the URL-empty check is kept).
+- `y34.o()`: replace the `InstallAddonForProfile` dispatch with the login-free
+  `ActionCtx::InstallAddon`:
+
+```smali
+- new-instance v7, Lcom/stremio/core/runtime/msg/ActionProfilesManager$InstallAddonForProfile;
+- invoke-direct {v7..v12}, ...InstallAddonForProfile;-><init>(...)
+- new-instance v0, ...ActionProfilesManager$Args$InstallAddonForProfile;
+- invoke-direct {v0, v7}, Lec4;-><init>(Ljava/lang/Object;)V
+- invoke-virtual {v2, v0}, Lxt6;->n(...)V
++ new-instance v0, Lcom/stremio/core/runtime/msg/ActionCtx$Args$InstallAddon;
++ invoke-direct {v0, v9}, ...ActionCtx$Args$InstallAddon;-><init>(...AddonDescriptor;)V
++ invoke-static {v2, v0}, Lxt6;->k(Lxt6;...ActionCtx$Args;)V
+```
+
+This is not a regression for signed-in users: the Ctx install writes to the
+current profile's local add-on collection and, when an auth key is present, still
+pushes it to the API.
+
 ---
 
 Note: `ys2` and `ue4` both consume the same underlying `auth == null` state
 that the login gate uses, which is why the three edits are complementary.
+Patches #1–#3 unlock the *account-less app*; patch #4 removes the last add-on
+gate that relied on a signed-in `UserProfile`.

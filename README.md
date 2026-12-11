@@ -18,6 +18,7 @@ account (guest mode)** and keeps the local features working:
 | 1 | Auto guest mode | Bypasses the login/onboarding screen; app boots straight into the app as a local guest. |
 | 2 | Library tab unlocked | The `Library` tab renders its content instead of *"Library is only available for logged in users"*. |
 | 3 | Add/Remove Library button | The "Add to Library" / "Remove from Library" actions appear on the title details page. |
+| 4 | Add-on install without account | Installing add-ons (from the catalog and via "add add-on" by URL) uses the local install path, so no account/login is required. |
 
 History-style data (Continue Watching, library items, installed addons) is
 stored locally by the Stremio core via its `Storage` interface
@@ -79,9 +80,13 @@ See `scripts/build.sh` for the exact commands
   `SharedPreferences("guest_id")`. Patch #1 makes that key always present.
 - Patches #2 and #3 remove UI gates that hide library features when the core
   reports `auth == null`.
+- Patch #4 routes add-on installs through `ActionCtx::InstallAddon` (login-free)
+  instead of `ActionProfilesManager::InstallAddonForProfile` (needs a signed-in
+  `UserProfile`); the core only needs auth to *sync* the collection to the API.
 
 ## Verified
 
 - Installs and launches on Android (arm64-v8a), no crash.
 - `apksigner verify` OK, `zipalign -c -p 4` OK.
 - Library tab renders without the login wall; Add/Remove Library buttons show.
+- Add-ons install without an account (catalog and add-by-URL).
