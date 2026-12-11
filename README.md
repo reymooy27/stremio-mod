@@ -19,6 +19,8 @@ account (guest mode)** and keeps the local features working:
 | 2 | Library tab unlocked | The `Library` tab renders its content instead of *"Library is only available for logged in users"*. |
 | 3 | Add/Remove Library button | The "Add to Library" / "Remove from Library" actions appear on the title details page. |
 | 4 | Add-on install without account | Installing add-ons (from the catalog and via "add add-on" by URL) uses the local install path, so no account/login is required. |
+| 5 | Loudness boost (+8 dB) | Adds software gain inside the player so playback is louder at the same device volume — ExoPlayer (LoudnessEnhancer) and MPV (`af=volume=8dB`). Does not lift the hardware volume cap. |
+| 6 | Torrentio preinstalled | On first run the app installs Torrentio (login-free, local) automatically, so a fresh install already has it in the add-on list. |
 
 History-style data (Continue Watching, library items, installed addons) is
 stored locally by the Stremio core via its `Storage` interface

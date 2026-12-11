@@ -135,7 +135,7 @@
 .end method
 
 .method public constructor <init>(Lxt6;)V
-    .locals 6
+    .locals 7
 
     .line 1
     invoke-direct {p0}, Lmq7;-><init>()V
@@ -254,6 +254,39 @@
     .line 45
     iput-object v0, p0, Lk04;->e:Lkl5;
 
+    # TORRENTIO-DEFAULT: on first run kick off a login-free local install of Torrentio
+    # (xt6.b(url) -> AddonDescriptor -> ActionCtx InstallAddon). The coroutine sets the
+    # "torrentio_seeded" flag only on success, so it runs once and self-retries on a
+    # later launch if the first attempt had no network.
+    iget-object v2, p0, Lk04;->c:Landroid/content/SharedPreferences;
+
+    const-string v3, "torrentio_seeded"
+
+    const/4 v4, 0x0
+
+    invoke-interface {v2, v3, v4}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
+
+    move-result v3
+
+    if-nez v3, :cond_torrentio_seeded
+
+    invoke-static {p0}, Loy7;->B(Lmq7;)Lsn0;
+
+    move-result-object v3
+
+    new-instance v4, Ltorrentio_seed;
+
+    iget-object v5, p0, Lk04;->b:Lxt6;
+
+    const/4 v6, 0x0
+
+    invoke-direct {v4, v5, v2, v6}, Ltorrentio_seed;-><init>(Lxt6;Landroid/content/SharedPreferences;Lxy0;)V
+
+    const/4 v2, 0x3
+
+    invoke-static {v3, v6, v6, v4, v2}, Lre1;->U(Lm11;Ld11;Lp11;Lzi2;I)Lvm6;
+
+    :cond_torrentio_seeded
     .line 46
     .line 47
     invoke-virtual {p1}, Lxt6;->f()Lvb2;
